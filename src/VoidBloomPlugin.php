@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Phlix Void Bloom theme plugin.
+ *
+ * @copyright 2026 Joe Huss <detain@interserver.net>
+ * @license   MIT
+ */
+
 declare(strict_types=1);
 
 namespace Phlix\VoidBloom;
@@ -43,7 +50,9 @@ final class VoidBloomPlugin implements LifecycleInterface, ThemeSourceInterface
     }
 
     /**
-     * {@inheritdoc}
+     * A theme plugin subscribes to no events.
+     *
+     * @return array<class-string, string|callable> Always empty.
      */
     public function subscribedEvents(): array
     {
@@ -59,15 +68,9 @@ final class VoidBloomPlugin implements LifecycleInterface, ThemeSourceInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritDoc
      *
-     * @return array<int, array{
-     *     id: string,
-     *     name: string,
-     *     dark: bool,
-     *     extends: string,
-     *     tokens: array<string, string>
-     * }>
+     * @return list<array<array-key, mixed>>
      */
     public function providedThemes(): array
     {
