@@ -60,7 +60,7 @@ independent literals — once flattened, `--color-bg` no longer *follows* an
 override of `--bg` — so the governing law is the pairing rule: a theme that
 overrides one half of a pair must set both (`phlix-server`
 `src/Theming/BuiltInThemes.php`, class docblock). The keys are read live —
-re-census 2026-12-04 at `phlix-ui` origin/master `14eb7ca8`, component-only
+re-census 2026-12-02 at `phlix-ui` origin/master `14eb7ca8`, component-only
 (exact-form `var(--NAME)` reads in `phlix-ui`'s `src` tree, `*.vue` / `*.ts`,
 excluding the `deadColorTokens.test.ts` pin literals and the dev-only
 `swatches.html` page): `--color-bg` 4 shipped-SPA sites, `--color-surface` 6,
