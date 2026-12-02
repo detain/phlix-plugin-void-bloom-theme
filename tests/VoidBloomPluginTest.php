@@ -193,7 +193,7 @@ final class VoidBloomPluginTest extends TestCase
     #[Test]
     public function testHandlesEnableWithoutErrors(): void
     {
-        $container = $this->createMock(\Psr\Container\ContainerInterface::class);
+        $container = $this->createStub(\Psr\Container\ContainerInterface::class);
 
         // Should not throw — the test failing IS the assertion.
         $this->expectNotToPerformAssertions();
