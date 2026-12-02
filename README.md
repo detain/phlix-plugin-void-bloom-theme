@@ -59,12 +59,18 @@ one-for-one. The host's built-in payloads declare all 22 `--color-*` aliases as
 independent literals — once flattened, `--color-bg` no longer *follows* an
 override of `--bg` — so the governing law is the pairing rule: a theme that
 overrides one half of a pair must set both (`phlix-server`
-`src/Theming/BuiltInThemes.php`, class docblock). The keys are read live: the
-phlix-tokens base stylesheet consumes `--color-bg` and `--color-text`, the
-phlix-ui photo pages consume `--color-surface` and `--color-border` (plus
-`--color-bg` again); `--color-text-muted` ships for pair completeness — it has
-no non-dev reader estate-wide. The other `--color-*` halves are not overridden
-here — they inherit `midnight`:
+`src/Theming/BuiltInThemes.php`, class docblock). The keys are read live —
+re-census 2026-12-04 at `phlix-ui` origin/master `14eb7ca8`, component-only
+(exact-form `var(--NAME)` reads in `phlix-ui`'s `src` tree, `*.vue` / `*.ts`,
+excluding the `deadColorTokens.test.ts` pin literals and the dev-only
+`swatches.html` page): `--color-bg` 4 shipped-SPA sites, `--color-surface` 6,
+`--color-text` 9, `--color-text-muted` 15 (the photo pages and MyServersPage)
+and `--color-border` 8; the phlix-tokens base stylesheet (`src/css/index.css`)
+additionally consumes `--color-bg` and `--color-text`. An earlier revision of
+this section claimed `--color-text-muted` had "no non-dev reader
+estate-wide" — the same census disproves it: it is the most-read alias of the
+five, and it ships for pair completeness *and* those readers alike. The other
+`--color-*` halves are not overridden here — they inherit `midnight`:
 
 | Token | Value | Alias of |
 |-------|-------|----------|
