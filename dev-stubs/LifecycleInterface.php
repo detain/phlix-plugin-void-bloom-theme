@@ -31,7 +31,24 @@ use Psr\Container\ContainerInterface;
  * implementation type-check green locally and fail against the real host
  * loader on enable.
  *
- * Keep in sync with the host definition if that contract ever changes.
+ * ## What "byte-compatible" means here (S-themes-13 family law)
+ *
+ *  - Across the family: every theme plugin repo carries EXACTLY these bytes;
+ *    this file is md5-identical in all of them.
+ *  - Against the host: with comments stripped and whitespace normalized, the
+ *    code below is identical to the canonical
+ *    `phlix-shared/src/Plugin/LifecycleInterface.php` — namespace, `use`,
+ *    interface name and every method signature. Only the host's prose is
+ *    omitted and only this stub preamble is added, and both vanish under
+ *    comment-stripping.
+ *  - Enforced: `tests/bootstrap.php` re-runs that comment-stripped
+ *    comparison at suite start whenever the real contract is autoloadable
+ *    (Composer-installed `detain/phlix-shared` or a server checkout), and
+ *    throws on drift. A host contract change can no longer leave ten
+ *    sibling suites green against a stale copy.
+ *
+ * Keep in sync with the host definition if that contract ever changes —
+ * the law above makes desync fail loud at the next suite run.
  *
  * @internal Tests/analysis only — never autoloaded into production.
  */
