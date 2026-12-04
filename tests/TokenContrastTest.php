@@ -139,8 +139,8 @@ final class TokenContrastTest extends TestCase
     public function testTextFaintMeetsAaOnEveryGradedAndCompositedGround(): void
     {
         // The unified faint law [S-themes-08]: hint/placeholder ink is
-        // AA-bound against the full graded+composited ground set; the
-        // stated-not-pinned table carries only pairs the ui never paints.
+        // AA-bound against the full graded+composited ground set, and this
+        // palette skips nothing: no carve-out rows exist by measurement.
         foreach ($this->themeTokens() as $id => $tokens) {
             $ink = $tokens['--text-faint'];
             foreach ($this->grounds($tokens) as $name => $ground) {
