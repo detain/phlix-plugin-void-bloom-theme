@@ -13,33 +13,51 @@ use RuntimeException;
 /**
  * Contrast contract law for the shipped token palette.
  *
- * The token contract (phlix-tokens src/css/colors.css, consumed by the shipped
- * SPA through phlix-ui applyThemeTokens) assigns each role a WCAG floor,
- * measured on the grounds it is actually painted on:
+ * This file is the unified family template [S-themes-08]: one canonical law
+ * set instantiated identically across all eleven theme repos (with each
+ * repo's own palette and review-lineage extras appended below). The former
+ * "ported from the family reference" provenance cohort comments were untrue —
+ * each file had in fact drifted into four faint-law generations and two ring
+ * shapes — so the truth is stated instead: the templates below ARE the family
+ * law, generated from the arctic-shape canonical body per the plan.
  *
- *  - `--accent-text` is the accent hue AS foreground text/icon — it must both
- *    reach AA (>= 4.5:1) on every background and surface and stay an
- *    accent-hue ink. Dark-surface consumers read it as
- *    `color: var(--accent-text)` — 43 lines across 33 files measured at
- *    phlix-ui v0.99.22: signup links, brand dots, active-profile badge,
- *    global Spinner, row-arrow hovers, plus the ui primitives (Button,
- *    Chip, Combobox, Select, Tabs, ToastHost) and the Connect and admin
- *    pages. An achromatic white passes the numeric floor
- *    but erases the hue affordance the role exists to carry. The ink-on-fill
- *    role is a different token — `--text-on-accent` — pinned against
- *    `--accent` so a naive swap of the two reddens both laws.
- *  - `--text-subtle` and `--text-faint` carry form placeholders, hints and
- *    help copy (AuthField ::placeholder, SyncPlayModal, LoginForm/SignupForm
- *    help text) — functional body-text tier, so both must reach AA (>= 4.5:1)
- *    on every ground of the elevation stack.
+ * The token contract assigns each role a WCAG floor, measured on the grounds
+ * it is actually painted on:
+ *
+ *  - `--accent-text` is the accent color AS foreground text/icon — it must
+ *    reach AA (>= 4.5:1) on every ground. The ink-on-fill role is
+ *    `--text-on-accent`, pinned against `--accent`.
+ *  - `--text-subtle` carries form placeholders and hints (ui Input.vue
+ *    `::placeholder`, Combobox, CommandPalette, labels/metadata) — body-text
+ *    tier, so it must reach AA (>= 4.5:1) on every ground too.
+ *  - `--text-faint` is the dimmest hint/placeholder tier; it is AA-bound and
+ *    asserted against the full graded+composited ground set, and it must stay
+ *    strictly dimmer than `--text-subtle` or the tiers collapse into one.
+ *    This palette ships no stated-not-pinned carve-outs: every ink this file
+ *    binds clears the AA floor on every ground, raw and composited, so the
+ *    family template's carve-out machinery is absent here by measurement,
+ *    not by omission.
+ *  - The body ramp (`--text`, `--text-muted`) and the accent ramp used as
+ *    foreground (`--accent`, `--accent-hover`, `--accent-active`) hold AA on
+ *    every shipped ground — every ink the theme itself ships, asserted as
+ *    luminance math rather than transcribed ratios.
  *  - `--accent-ring` is the sole desktop focus cue (the ui paints it as
- *    `box-shadow: 0 0 0 Npx var(--accent-ring)` after `outline: none`; 134
- *    :focus-visible occurrences across phlix-ui/src (.css + .vue, at the
- *    same v0.99.22 pin). Every ground it can be
- *    painted on, composited, must reach the 3:1 WCAG 1.4.11 non-text minimum
- *    against every ground it can sit adjacent to — the full adjacency matrix,
- *    not just the same-ground state change the base theme numbers used.
+ *    `box-shadow: 0 0 0 Npx var(--accent-ring)` after `outline: none`).
+ *    Composited on every ground it is painted on, it must reach the 3:1 WCAG
+ *    1.4.11 non-text minimum against its own ground; the full adjacency matrix below binds it against every adjacent ground.
  *
+ * The seven grounds are the raw elevation stack (--bg, --surface,
+ * --surface-2, --surface-3), the two glass layers composited source-over the
+ * page background (a raw token hex is not what the eye sees — the browser
+ * composites `--surface-glass` and `--surface-glass-strong` over `--bg`), and
+ * the input fill: `--surface` at 80% alpha composited over the page
+ * background, the translucent auth/overlay control surface.
+ *
+ * Third authorities, named for reconciliation [S-themes-08]: the CSS-side
+ * contract lives in phlix-tokens src/css/colors.css and the web-side twin of
+ * these laws lives in phlix-ui src/tokens/contrast.test.ts — this file is the
+ * PHP-side reconciliation twin; a law moved here should move there too.
+
  * Values are parsed from providedThemes() so the law follows the palette;
  * it is not a duplicated constant table. The WCAG 1.4.3 math is recomputed
  * here from the hexes themselves — no external fixture to drift.
@@ -50,207 +68,232 @@ final class TokenContrastTest extends TestCase
     /** WCAG 1.4.3 AA floor for normal-size text. */
     private const AA_TEXT_RATIO = 4.5;
 
-    /** WCAG 1.4.11 floor for non-text UI components (the focus ring). */
+    /** WCAG 1.4.11 floor for the focus-indicator boundary against its ground. */
     private const NON_TEXT_RATIO = 3.0;
 
-    private VoidBloomPlugin $plugin;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->plugin = new VoidBloomPlugin();
-    }
+    /** The ui paints the translucent input at this alpha over its backdrop. */
+    private const INPUT_SURFACE_ALPHA = 0.8;
 
     /**
-     * @return array<string, string>
+     * Raw shipped token counts per theme id — the payload census.
+     *
+     * @var array<string, int>
      */
-    private function tokens(): array
-    {
-        $themes = $this->plugin->providedThemes();
-        /** @var array<string, string> $tokens */
-        $tokens = $themes[0]['tokens'];
+    private const TOKEN_COUNTS = [
+        'void-bloom' => 28,
+    ];
 
-        return $tokens;
-    }
+    /** Inks swept against every ground by the body-ink law. */
+    private const BODY_AND_ACCENT_INKS = ['--text', '--text-muted', '--accent', '--accent-hover', '--accent-active'];
 
-    /**
-     * @return array<string, string>
-     */
-    private function grounds(): array
+    #[Test]
+    public function testTheShippedTokenCountsAreExactlyWhatThePayloadShips(): void
     {
-        $tokens = $this->tokens();
-        $grounds = [];
-        foreach (['--bg', '--surface', '--surface-2', '--surface-3'] as $key) {
-            $grounds[$key] = $tokens[$key];
+        $raw = [];
+        foreach ((new VoidBloomPlugin())->providedThemes() as $theme) {
+            $id = $theme['id'] ?? null;
+            $this->assertIsString($id);
+            $tokens = $theme['tokens'] ?? null;
+            $this->assertIsArray($tokens);
+            $this->assertArrayHasKey($id, self::TOKEN_COUNTS);
+            $this->assertCount(self::TOKEN_COUNTS[$id], $tokens, sprintf('Theme %s shipped a different raw token count', $id));
+            $raw[$id] = true;
         }
 
-        return $grounds;
+        $this->assertCount(count(self::TOKEN_COUNTS), $raw);
     }
 
     #[Test]
     public function testAccentTextMeetsAaAsForegroundOnEveryGround(): void
     {
-        $ink = $this->tokens()['--accent-text'];
-
-        foreach ($this->grounds() as $name => $ground) {
-            $ratio = $this->contrastRatio($ink, $ground);
-            $this->assertGreaterThanOrEqual(
-                self::AA_TEXT_RATIO,
-                $ratio,
-                sprintf(
-                    '--accent-text %s on %s (%s) is %.2f:1 — below the 4.5:1 AA foreground floor',
-                    $ink,
-                    $name,
-                    $ground,
-                    $ratio
-                )
-            );
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $ink = $tokens['--accent-text'];
+            foreach ($this->grounds($tokens) as $name => $ground) {
+                $ratio = $this->contrastRatio($ink, $ground);
+                $this->assertGreaterThanOrEqual(
+                    self::AA_TEXT_RATIO,
+                    $ratio,
+                    sprintf('Theme %s: --accent-text %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $name, $ground, $ratio)
+                );
+            }
         }
-    }
-
-    #[Test]
-    public function testAccentTextIsTheAccentHueAsForeground(): void
-    {
-        $tokens = $this->tokens();
-        [$inkHue, $inkSat] = $this->toHsl($this->parseHex($tokens['--accent-text']));
-        [$accentHue] = $this->toHsl($this->parseHex($tokens['--accent']));
-
-        $this->assertGreaterThanOrEqual(
-            0.25,
-            $inkSat,
-            sprintf(
-                '--accent-text %s has HSL saturation %.2f — an achromatic ink erases the hue'
-                . ' affordance this role exists to carry (contract: accent AS foreground text/icon)',
-                $tokens['--accent-text'],
-                $inkSat
-            )
-        );
-
-        $distance = min(abs($inkHue - $accentHue), 360 - abs($inkHue - $accentHue));
-        $this->assertLessThanOrEqual(
-            20.0,
-            $distance,
-            sprintf(
-                '--accent-text hue %.1f is %.1f deg from the accent hue %.1f — outside the 20 deg'
-                . ' accent family allowed for this role',
-                $inkHue,
-                $distance,
-                $accentHue
-            )
-        );
-    }
-
-    #[Test]
-    public function testTextOnAccentMeetsAaAsInkOnTheAccentFill(): void
-    {
-        $tokens = $this->tokens();
-        $ratio = $this->contrastRatio($tokens['--text-on-accent'], $tokens['--accent']);
-
-        $this->assertGreaterThanOrEqual(
-            self::AA_TEXT_RATIO,
-            $ratio,
-            sprintf(
-                '--text-on-accent %s on --accent %s is %.2f:1 — below the 4.5:1 AA floor',
-                $tokens['--text-on-accent'],
-                $tokens['--accent'],
-                $ratio
-            )
-        );
     }
 
     #[Test]
     public function testTextSubtleMeetsAaAsBodyTierOnEveryGround(): void
     {
-        $this->assertTierMeetsAaOnEveryGround('--text-subtle');
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $ink = $tokens['--text-subtle'];
+            foreach ($this->grounds($tokens) as $name => $ground) {
+                $ratio = $this->contrastRatio($ink, $ground);
+                $this->assertGreaterThanOrEqual(
+                    self::AA_TEXT_RATIO,
+                    $ratio,
+                    sprintf('Theme %s: --text-subtle %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $name, $ground, $ratio)
+                );
+            }
+        }
     }
 
     #[Test]
-    public function testTextFaintMeetsAaAsBodyTierOnEveryGround(): void
+    public function testTextFaintMeetsAaOnEveryGradedAndCompositedGround(): void
     {
-        $this->assertTierMeetsAaOnEveryGround('--text-faint');
+        // The unified faint law [S-themes-08]: hint/placeholder ink is
+        // AA-bound against the full graded+composited ground set; the
+        // stated-not-pinned table carries only pairs the ui never paints.
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $ink = $tokens['--text-faint'];
+            foreach ($this->grounds($tokens) as $name => $ground) {
+                $ratio = $this->contrastRatio($ink, $ground);
+                $this->assertGreaterThanOrEqual(
+                    self::AA_TEXT_RATIO,
+                    $ratio,
+                    sprintf('Theme %s: --text-faint %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $name, $ground, $ratio)
+                );
+            }
+        }
     }
 
-    private function assertTierMeetsAaOnEveryGround(string $token): void
+    #[Test]
+    public function testTextFaintStaysStrictlyDimmerThanSubtleOnEveryGround(): void
     {
-        $ink = $this->tokens()[$token];
+        foreach ($this->themeTokens() as $id => $tokens) {
+            foreach ($this->grounds($tokens) as $name => $ground) {
+                $faint = $this->contrastRatio($tokens['--text-faint'], $ground);
+                $subtle = $this->contrastRatio($tokens['--text-subtle'], $ground);
+                $this->assertLessThan(
+                    $subtle,
+                    $faint,
+                    sprintf('Theme %s: --text-faint must stay strictly less prominent than --text-subtle on %s — the cure must lift, not flatten', $id, $name)
+                );
+            }
+        }
+    }
 
-        foreach ($this->grounds() as $name => $ground) {
-            $ratio = $this->contrastRatio($ink, $ground);
+    #[Test]
+    public function testTextOnAccentMeetsAaAsInkOnTheAccentFill(): void
+    {
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $ink = $tokens['--text-on-accent'];
+            $fill = $tokens['--accent'];
+            $ratio = $this->contrastRatio($ink, $fill);
             $this->assertGreaterThanOrEqual(
                 self::AA_TEXT_RATIO,
                 $ratio,
-                sprintf(
-                    '%s (%s) on %s (%s) is %.2f:1 — below the 4.5:1 AA floor;'
-                    . ' this tier carries placeholders, hints and help text',
-                    $token,
-                    $ink,
-                    $name,
-                    $ground,
-                    $ratio
-                )
+                sprintf('Theme %s: --text-on-accent %s on --accent fill %s is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $fill, $ratio)
             );
+        }
+    }
+
+    #[Test]
+    public function testBodyAndAccentInksMeetAaOnEveryGround(): void
+    {
+        // Completes the contrast law beyond the role-swap trio: every ink the
+        // theme itself ships must clear AA text on every ground it is painted
+        // on — the whole contrast table asserted as luminance math rather
+        // than transcribed ratios. --text-faint's own AA law lives in the
+        // dedicated faint test above: it is hint/placeholder ink the ui
+        // paints, not a decorative tier.
+        foreach ($this->themeTokens() as $id => $tokens) {
+            foreach ($this->grounds($tokens) as $name => $ground) {
+                foreach (self::BODY_AND_ACCENT_INKS as $inkKey) {
+                    $ink = $tokens[$inkKey];
+                    $ratio = $this->contrastRatio($ink, $ground);
+                    $this->assertGreaterThanOrEqual(
+                        self::AA_TEXT_RATIO,
+                        $ratio,
+                        sprintf('Theme %s: %s %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $inkKey, $ink, $name, $ground, $ratio)
+                    );
+                }
+            }
+        }
+    }
+
+    #[Test]
+    public function testAccentRingMeetsNonTextMinimumOnEveryPaintedGround(): void
+    {
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $ring = $this->parseRgba($tokens['--accent-ring']);
+            foreach ($this->grounds($tokens) as $name => $ground) {
+                $painted = $this->toHex($this->compositeOver($ring, $this->parseHex($ground)));
+                $ratio = $this->contrastRatio($painted, $ground);
+                $this->assertGreaterThanOrEqual(
+                    self::NON_TEXT_RATIO,
+                    $ratio,
+                    sprintf('Theme %s: --accent-ring %s painted on %s composites to %s — %.2f:1 against its ground is below the 3:1 non-text floor', $id, $tokens['--accent-ring'], $name, $painted, $ratio)
+                );
+            }
         }
     }
 
     #[Test]
     public function testAccentRingMeetsNonTextMinimumUnderEveryAdjacency(): void
     {
-        $ring = $this->parseRgba($this->tokens()['--accent-ring']);
+        // The full adjacency matrix [S-themes-08]: the focus cue can be
+        // painted on any ground while its neighbour is any other ground, so
+        // every painted state must clear the 3:1 non-text floor against
+        // every adjacent ground — composited, as painted.
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $ring = $this->parseRgba($tokens['--accent-ring']);
+            $rgb = [];
+            foreach ($this->grounds($tokens) as $name => $hex) {
+                $rgb[$name] = $this->parseHex($hex);
+            }
 
-        $grounds = [];
-        foreach ($this->grounds() as $name => $hex) {
-            $grounds[$name] = $this->parseHex($hex);
-        }
-
-        foreach ($grounds as $onName => $paintedOn) {
-            $painted = $this->compositeOver($ring, $paintedOn);
-            foreach ($grounds as $adjName => $adjacent) {
-                $ratio = $this->contrastRatioRgb($painted, $adjacent);
-                $this->assertGreaterThanOrEqual(
-                    self::NON_TEXT_RATIO,
-                    $ratio,
-                    sprintf(
-                        '--accent-ring painted on %s is %s vs adjacent %s: %.2f:1'
-                        . ' — below the 3:1 non-text minimum',
-                        $onName,
-                        $this->toHex($painted),
-                        $adjName,
-                        $ratio
-                    )
-                );
+            foreach ($rgb as $name => $ground) {
+                $painted = $this->compositeOver($ring, $ground);
+                foreach ($rgb as $adjacentName => $adjacent) {
+                    $ratio = $this->contrastRatioRgb($painted, $adjacent);
+                    $this->assertGreaterThanOrEqual(
+                        self::NON_TEXT_RATIO,
+                        $ratio,
+                        sprintf('Theme %s: --accent-ring %s painted on %s is %.2f:1 against adjacent %s — below the 3:1 non-text floor', $id, $tokens['--accent-ring'], $name, $ratio, $adjacentName)
+                    );
+                }
             }
         }
     }
-
-    /**
-     * WCAG 2.x relative luminance of a #rrggbb hex.
-     *
-     * @param array{int, int, int} $rgb
-     */
-    private function relativeLuminance(array $rgb): float
+    #[Test]
+    public function testAccentTextIsTheAccentHueAsForeground(): void
     {
-        $channels = [];
-        foreach ($rgb as $channel) {
-            $srgb = $channel / 255;
-            $channels[] = $srgb <= 0.04045
-                ? $srgb / 12.92
-                : ((($srgb + 0.055) / 1.055) ** 2.4);
+        foreach ($this->themeTokens() as $id => $tokens) {
+            [$inkHue, $inkSat] = $this->toHsl($this->parseHex($tokens['--accent-text']));
+            [$accentHue] = $this->toHsl($this->parseHex($tokens['--accent']));
+
+            $this->assertGreaterThanOrEqual(
+                0.25,
+                $inkSat,
+                sprintf(
+                    'Theme %s: --accent-text %s has HSL saturation %.2f — an achromatic ink'
+                    . ' erases the hue affordance this role exists to carry (contract: accent'
+                    . ' AS foreground text/icon)',
+                    $id,
+                    $tokens['--accent-text'],
+                    $inkSat
+                )
+            );
+
+            $distance = min(abs($inkHue - $accentHue), 360 - abs($inkHue - $accentHue));
+            $this->assertLessThanOrEqual(
+                20.0,
+                $distance,
+                sprintf(
+                    'Theme %s: --accent-text hue %.1f is %.1f deg from the accent hue %.1f'
+                    . ' — outside the 20 deg accent family allowed for this role',
+                    $id,
+                    $inkHue,
+                    $distance,
+                    $accentHue
+                )
+            );
         }
-
-        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
-    }
-
-    private function contrastRatio(string $hexA, string $hexB): float
-    {
-        return $this->contrastRatioRgb($this->parseHex($hexA), $this->parseHex($hexB));
     }
 
     /**
-     * HSL of a parsed #rrggbb triple.
+     * HSL [hue-degrees, saturation, lightness] of an sRGB channel triplet.
      *
-     * @param array{int, int, int} $rgb
-     *
-     * @return array{float, float, float} hue degrees, saturation, lightness
+     * @param array<int, int> $rgb
+     * @return array{float, float, float}
      */
     private function toHsl(array $rgb): array
     {
@@ -280,6 +323,96 @@ final class TokenContrastTest extends TestCase
     }
 
     /**
+     * Effective tokens per theme id: the raw payload with its in-payload
+     * extends chain merged (later themes override their base).
+     *
+     * @return array<string, array<string, string>>
+     */
+    private function themeTokens(): array
+    {
+        $raw = [];
+        $parents = [];
+        foreach ((new VoidBloomPlugin())->providedThemes() as $theme) {
+            $id = $theme['id'] ?? null;
+            $this->assertIsString($id);
+            $tokens = $theme['tokens'] ?? null;
+            $this->assertIsArray($tokens);
+            $clean = [];
+            foreach ($tokens as $key => $value) {
+                $this->assertIsString($key);
+                $this->assertIsString($value);
+                $clean[$key] = $value;
+            }
+
+            $raw[$id] = $clean;
+            $extends = $theme['extends'] ?? null;
+            if ($extends !== null) {
+                $this->assertIsString($extends);
+            }
+
+            $parents[$id] = $extends;
+        }
+
+        $effective = [];
+        foreach ($raw as $id => $tokens) {
+            $parent = $parents[$id];
+            if ($parent !== null && isset($raw[$parent])) {
+                $tokens = array_merge($raw[$parent], $tokens);
+            }
+
+            $effective[$id] = $tokens;
+        }
+
+        return $effective;
+    }
+
+    /**
+     * The seven grounds a token's ratio is measured against, as hex: the raw
+     * elevation stack, both glass layers source-over the page background, and
+     * the 80% input fill over the page background. Translucent layers are
+     * composited exactly as the browser paints them.
+     *
+     * @param array<string, string> $tokens
+     * @return array<string, string>
+     */
+    private function grounds(array $tokens): array
+    {
+        $bg = $this->parseHex($tokens['--bg']);
+        $surface = $this->parseHex($tokens['--surface']);
+
+        return [
+            '--bg' => $tokens['--bg'],
+            '--surface' => $tokens['--surface'],
+            '--surface-2' => $tokens['--surface-2'],
+            '--surface-3' => $tokens['--surface-3'],
+            '--surface-glass on --bg' => $this->toHex($this->compositeOver($this->parseRgba($tokens['--surface-glass']), $bg)),
+            '--surface-glass-strong on --bg' => $this->toHex($this->compositeOver($this->parseRgba($tokens['--surface-glass-strong']), $bg)),
+            'input fill on --bg' => $this->toHex($this->compositeOver([$surface[0], $surface[1], $surface[2], self::INPUT_SURFACE_ALPHA], $bg)),
+        ];
+    }
+
+    /**
+     * @param array{int, int, int} $rgb
+     */
+    private function relativeLuminance(array $rgb): float
+    {
+        $channels = [];
+        foreach ($rgb as $channel) {
+            $srgb = $channel / 255;
+            $channels[] = $srgb <= 0.04045
+                ? $srgb / 12.92
+                : ((($srgb + 0.055) / 1.055) ** 2.4);
+        }
+
+        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+    }
+
+    private function contrastRatio(string $hexA, string $hexB): float
+    {
+        return $this->contrastRatioRgb($this->parseHex($hexA), $this->parseHex($hexB));
+    }
+
+    /**
      * @param array{int, int, int} $rgbA
      * @param array{int, int, int} $rgbB
      */
@@ -294,6 +427,45 @@ final class TokenContrastTest extends TestCase
     }
 
     /**
+     * source-over composite of an rgba layer onto an opaque ground.
+     *
+     * @param array{int, int, int, float} $rgba
+     * @param array{int, int, int} $ground
+     * @return array{int, int, int}
+     */
+    private function compositeOver(array $rgba, array $ground): array
+    {
+        $out = [];
+        for ($i = 0; $i < 3; $i++) {
+            $out[] = (int) round($rgba[3] * $rgba[$i] + (1 - $rgba[3]) * $ground[$i]);
+        }
+
+        /** @var array{int, int, int} $out */
+        return $out;
+    }
+
+    /**
+     * @return array{int, int, int, float}
+     */
+    private function parseRgba(string $value): array
+    {
+        $matches = [];
+        if (preg_match('/^rgba\((\d{1,3}), (\d{1,3}), (\d{1,3}), (0?\.\d+|1|0)\)$/', $value, $matches) !== 1) {
+            throw new RuntimeException("Contrast law expects literal rgba(r, g, b, a), got '$value'");
+        }
+
+        return [(int) $matches[1], (int) $matches[2], (int) $matches[3], (float) $matches[4]];
+    }
+
+    /**
+     * @param array{int, int, int} $rgb
+     */
+    private function toHex(array $rgb): string
+    {
+        return sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
+    }
+
+    /**
      * @return array{int, int, int}
      */
     private function parseHex(string $hex): array
@@ -303,58 +475,6 @@ final class TokenContrastTest extends TestCase
             throw new RuntimeException("Contrast law expects literal #rrggbb, got '$hex'");
         }
 
-        return [
-            (int) hexdec($matches[1]),
-            (int) hexdec($matches[2]),
-            (int) hexdec($matches[3]),
-        ];
-    }
-
-    /**
-     * 8-bit source-over compositing of an rgba token onto an opaque ground.
-     *
-     * @param array{int, int, int, float} $rgba
-     * @param array{int, int, int} $ground
-     *
-     * @return array{int, int, int}
-     */
-    private function compositeOver(array $rgba, array $ground): array
-    {
-        [$r, $g, $b, $alpha] = $rgba;
-
-        return [
-            (int) round($alpha * $r + (1 - $alpha) * $ground[0]),
-            (int) round($alpha * $g + (1 - $alpha) * $ground[1]),
-            (int) round($alpha * $b + (1 - $alpha) * $ground[2]),
-        ];
-    }
-
-    /**
-     * @return array{int, int, int, float}
-     */
-    private function parseRgba(string $value): array
-    {
-        $matches = [];
-        if (
-            preg_match('/^rgba\((\d{1,3}), (\d{1,3}), (\d{1,3}), (0?\.\d+|1|0)\)$/', $value, $matches)
-            !== 1
-        ) {
-            throw new RuntimeException("Contrast law expects literal rgba(r, g, b, a), got '$value'");
-        }
-
-        return [
-            (int) $matches[1],
-            (int) $matches[2],
-            (int) $matches[3],
-            (float) $matches[4],
-        ];
-    }
-
-    /**
-     * @param array{int, int, int} $rgb
-     */
-    private function toHex(array $rgb): string
-    {
-        return sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
+        return [(int) hexdec($matches[1]), (int) hexdec($matches[2]), (int) hexdec($matches[3])];
     }
 }
