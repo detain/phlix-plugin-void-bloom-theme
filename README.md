@@ -52,6 +52,28 @@ CSS custom properties below. Each row names the actual token it ships;
 | `--vignette` | `rgba(0, 0, 0, 0.7)` | Edge darkening |
 | `--ambient` | `rgba(255, 107, 107, 0.18)` | Ambient coral glow |
 
+### Boundary contrast posture [S-themes-22]
+
+Measured against the seven graded surfaces
+`tests/TokenContrastTest.php` grades (the elevation stack, both composited
+glass layers, and the input fill), the graded boundary tiers are
+`--border` `#252220` at 1.05..1.29:1 and `--border-strong` `#3d3835` at 1.44..1.76:1;
+`--border-subtle` `#1a1918` is inner-separator decoration, pinned only by
+the luminance-ramp law. These are decorative hairlines — below WCAG
+1.4.11's 3:1 non-text floor on every ground — and deliberately so until
+the owner rules on a boundary lift; no shipped hex moves here.
+
+Where the host paints it: phlix-ui sets `var(--border)` panel and control
+rules and `var(--border-strong)` card and menu outlines (77
+`var(--border-strong)` seats across 55 files, e.g. `MediaCard.vue`,
+`UserMenu.vue`, `AuthCard.vue`), while its static contrast lock
+`src/tokens/contrast.test.ts` designates `--border*` decorative and grades
+no boundary ratio. The theme-side twin carries the duty: every sub-floor
+pair is pinned as measured `BOUNDARY_DEBT`, and a `--border-strong` lift
+that clears 3:1 reddens that debt law, forcing each row's retirement into
+positive law. The luminance ramp subtle < border < strong stays strict
+either way.
+
 ### Legacy `--color-*` aliases
 
 The five legacy aliases whose modern twins this theme overrides, each mirrored
