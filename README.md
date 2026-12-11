@@ -5,7 +5,7 @@ A dark, atmospheric Phlix UI theme with coral accents, film grain, glass surface
 ## Theme Tokens
 
 The payload registers one theme — id `void-bloom`, name *Void Bloom*,
-`dark: true`, extending the built-in `midnight` base — and contributes the 28
+`dark: true`, extending the built-in `midnight` base — and contributes the 30
 CSS custom properties below. Each row names the actual token it ships;
 `tests/TokenContrastTest.php` recomputes WCAG math from these values on every run.
 
@@ -19,6 +19,17 @@ CSS custom properties below. Each row names the actual token it ships;
 | `--accent-soft` | `rgba(255, 107, 107, 0.15)` | Translucent accent background (soft tints, selected rows) |
 | `--accent-ring` | `rgba(255, 107, 107, 0.7)` | Keyboard focus ring — the ui paints `box-shadow: 0 0 0 Npx var(--accent-ring)` after `outline: none`, so this is the only desktop focus cue; 0.7 alpha keeps it ≥3:1 (WCAG 1.4.11) against every ground adjacency |
 | `--accent-text` | `#ff6b6b` | **The accent hue as foreground text/icon** — per the contract (`phlix-tokens/src/css/colors.css`: the accent *as* foreground, AA ≥4.5:1 on bg/surfaces); here it is the coral itself, 6.01–7.34:1 on the surface stack. This is *not* the ink painted on accent-filled controls — that role is `--text-on-accent` |
+
+### Status family
+
+| Token | Value | Role |
+|-------|-------|------|
+| `--error` | `#ed4775` | Error ink — re-inked [S-themes-23] (finding themes-032): midnight's inherited `#ef5e57` sat 2.8° from the 0° coral accent at a near-equal luminance (Y 0.2704 vs 0.3284, 1.181:1) and read as an accent chip; the crimson travel keeps it in the red family at 16.6° / 1.314:1 with AA on all seven graded grounds (tightest 4.57 on `--surface-3`) |
+| `--error-bg` | `rgba(237, 71, 117, 0.16)` | Error chip tint — follows the new ink at the base's 0.16 alpha; 4.86:1 over `--bg`, 4.60:1 over `--surface` |
+
+The success, warning and info roles are inherited from `midnight` unchanged
+and are swept by the same twin: worst-ground ratios 7.38 (success), 7.73
+(warning) and 6.42 (info), all clear of the 4.5:1 AA floor.
 
 ### Background & surfaces
 
@@ -92,7 +103,10 @@ additionally consumes `--color-bg` and `--color-text`. An earlier revision of
 this section claimed `--color-text-muted` had "no non-dev reader
 estate-wide" — the same census disproves it: it is the most-read alias of the
 five, and it ships for pair completeness *and* those readers alike. The other
-`--color-*` halves are not overridden here — they inherit `midnight`:
+`--color-*` halves are not overridden here — they inherit `midnight`, and the
+base stylesheet's status aliases (`--color-error` and siblings) are declared
+as `var(--error)` references, so they follow this payload's `--error` re-ink
+without a copy of their own:
 
 | Token | Value | Alias of |
 |-------|-------|----------|
@@ -132,7 +146,7 @@ Text Faint:     #8f877d  ████████
 - Ambient coral glow effects
 - Film grain texture overlay
 - Vignette edge darkening
-- Extends the built-in `midnight` base: the 28 tokens above are what this
+- Extends the built-in `midnight` base: the 30 tokens above are what this
   theme overrides — everything else it inherits from `midnight` unchanged
 
 ## Installation

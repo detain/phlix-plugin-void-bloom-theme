@@ -20,7 +20,9 @@ use Psr\Container\ContainerInterface;
  *
  * A dark, atmospheric Phlix UI theme with coral accents, film grain, glass
  * surfaces and a vignette-darkened surface stack; the shadow ramp is
- * inherited from the host baseline.
+ * inherited from the host baseline, and of the status colors only --error
+ * and --error-bg are re-inked (the themes-032 coral collision) while the
+ * success/warning/info roles stay inherited from midnight.
  *
  * @package Phlix\VoidBloom
  *
@@ -87,6 +89,21 @@ final class VoidBloomPlugin implements LifecycleInterface, ThemeSourceInterface
                     '--accent-soft' => 'rgba(255, 107, 107, 0.15)',
                     '--accent-ring' => 'rgba(255, 107, 107, 0.7)',
                     '--accent-text' => '#ff6b6b',
+                    // Status ink — the coral accent collides with midnight's
+                    // inherited red, so --error is re-inked [S-themes-23,
+                    // finding themes-032]: #ef5e57 sits 2.8 degrees from the
+                    // 0-degree accent at Y 0.2704 vs 0.3284 — a status that
+                    // reads as an accent chip. #ed4775 travels 19.4 degrees
+                    // into the crimson quarter of the same red family
+                    // (Y 0.2380, delta −0.0324) for a 1.314:1 pair and a
+                    // 16.6-degree circular gap, clears AA on all seven
+                    // grounds (tightest 4.57 on --surface-3) and on its chip
+                    // (4.86 over --bg, 4.60 over --surface); the 0.16 tint
+                    // follows the new ink. --success, --warning and --info
+                    // stay inherited — the contrast twin re-checks every
+                    // role on every run.
+                    '--error' => '#ed4775',
+                    '--error-bg' => 'rgba(237, 71, 117, 0.16)',
                     '--bg' => '#050505',
                     '--surface' => '#0c0c0c',
                     '--surface-2' => '#141414',

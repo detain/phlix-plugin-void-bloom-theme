@@ -7,6 +7,28 @@ sample theme is the reference holder of this history surface — so every later
 change in this repo has a readable home beyond the git log.
 
 ## [Unreleased]
+### S-themes-23 — Status-vs-accent parity law; --error re-inked off the coral collision (2026-12-10)
+
+Owner ruling option A (cure the values). Finding themes-032 named this theme's
+inherited --error #ef5e57: 2.8 degrees of hue from the coral accent #ff6b6b at
+1.181:1 — the family's hardest collision (indistinguishable in hue from the
+theme identity). The payload now ships --error #ed4775 and its matching 0.16
+chip tint: the crimson travel stays in the red family (19.4 degrees out from
+midnight's salmon, Y 0.2704 -> 0.2380) and measures 1.314:1 / 16.6 degrees
+against the floor pair 1.15:1 / 15 degrees with the margin rule (achieved >=
+floor + 0.10 x (achieved - collision): ratio target 1.1466, gap target 16.36 —
+both cleared); AA holds on all seven grounds (tightest 4.57 on --surface-3)
+and on the chip (4.86 over --bg, 4.60 over --surface). tests/TokenContrastTest
+.php gains the generalized status law (pair contrast + circular hue gap on
+--success/--warning/--error, effective-ink resolution against a stated-not-
+pinned midnight snapshot, and the four-role ground/chip AA sweep; --info is
+readability-only by measured construction — 158.2 degrees from the coral
+accent, collision impossible), plus hue()/circularHueGap() helpers (hue
+delegates to the file's existing toHsl). TOKEN_COUNTS re-pinned 28 -> 30 from
+the measured red. README: Status family table added; the 28-token census
+sentences updated to 30; the alias note now states that the base's status
+aliases follow the re-ink through their var() references.
+
 ### S-themes-19 — Dead-alias law, README palette drift guard, lifecycle standard (2026-12-10)
 
 Family test laws ported per S-themes-19. (1) Dead colour-alias law — shipped
