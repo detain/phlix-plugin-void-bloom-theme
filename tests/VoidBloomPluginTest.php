@@ -276,7 +276,8 @@ final class VoidBloomPluginTest extends TestCase
     public function testNoThemeSetsADeadColorAliasToken(): void
     {
         foreach ($this->plugin->providedThemes() as $payload) {
-            $id = (string) ($payload['id'] ?? '?');
+            $id = $payload['id'] ?? null;
+            $this->assertIsString($id);
             $tokens = (array) ($payload['tokens'] ?? []);
 
             foreach (self::DEAD_ALIASES as $dead) {
@@ -315,15 +316,17 @@ final class VoidBloomPluginTest extends TestCase
         $tokenValues = [];
         $allValues = [];
         foreach ($this->plugin->providedThemes() as $payload) {
-            $id = (string) ($payload['id'] ?? '?');
+            $id = $payload['id'] ?? null;
+            $this->assertIsString($id);
             $this->assertStringContainsString(
                 $id,
                 $readme,
                 "Theme id {$id} is not named in the README."
             );
             foreach ((array) ($payload['tokens'] ?? []) as $key => $value) {
+                $this->assertIsString($value);
                 $token = strtolower((string) $key);
-                $colour = strtolower((string) $value);
+                $colour = strtolower($value);
                 $tokenValues[$token][$colour] = true;
                 $allValues[$colour] = true;
             }
