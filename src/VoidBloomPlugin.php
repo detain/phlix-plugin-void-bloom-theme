@@ -27,30 +27,32 @@ use Psr\Container\ContainerInterface;
  * step with the error re-ink.
  *
  * @package Phlix\VoidBloom
- *
- * @copyright 2026 Joe Huss <detain@interserver.net>
  */
 final class VoidBloomPlugin implements LifecycleInterface, ThemeSourceInterface
 {
     /**
-     * Stable identifier for this theme source.
+     * Canonical provenance key for this source.
+     *
+     * The host keys the registry's provenance map on this, so re-enabling
+     * REPLACES this plugin's themes instead of duplicating them, and disabling
+     * removes exactly this id. Keep it constant across versions.
      */
     public const SOURCE_NAME = 'void-bloom';
 
     /**
-     * {@inheritdoc}
+     * Nothing to do — the host registers the themes off the `instanceof`.
+     *
+     * @param ContainerInterface $container The host container (unused).
      */
     public function onEnable(ContainerInterface $container): void
     {
-        // No-op: theme plugins require no initialization.
     }
 
     /**
-     * {@inheritdoc}
+     * Nothing to do — the host deregisters this source by name on disable.
      */
     public function onDisable(): void
     {
-        // No-op: theme plugins require no cleanup.
     }
 
     /**

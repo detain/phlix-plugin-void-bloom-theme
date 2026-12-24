@@ -1,6 +1,5 @@
 /vendor/
 /coverage.xml
-/node_modules/
 /.phpunit.cache/
 /.phpcs-cache/
 /.phpstan-cache/
@@ -12,4 +11,3 @@
 *.swo
 .env
 .env.local
-fixlog/
