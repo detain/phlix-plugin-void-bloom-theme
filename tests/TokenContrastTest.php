@@ -96,7 +96,7 @@ final class TokenContrastTest extends TestCase
      * @var array<string, int>
      */
     private const TOKEN_COUNTS = [
-        'void-bloom' => 30,
+        'void-bloom' => 32,
     ];
 
     /** Inks swept against every ground by the body-ink law. */
@@ -145,6 +145,42 @@ final class TokenContrastTest extends TestCase
 
     /** Roles the ground/chip AA sweep covers — all four status inks. */
     private const STATUS_READABILITY_ROLES = ['--success', '--warning', '--error', '--info'];
+
+    /**
+     * Deuteranopia-separation floor [S-themes-23, finding themes-007]: the
+     * accent-vs-warning pair measured 5.0 (reported) / 6.3 (Vienot recheck)
+     * under deuteranopia even at a raw dE76 of 51.4 — hue distance is not
+     * CVD distance. The cure must clear 20 under BOTH published
+     * severity-1.0 simulations (the shipped #ffe194 measures 25.9 Vienot /
+     * 28.3 Machado).
+     */
+    private const DEUTAN_MIN_DELTA_E = 20.0;
+
+    /**
+     * Deuteranopia simulation matrices, severity 1.0, applied in linear
+     * sRGB. Vienot, Le Stroze-Battista & Schmidt (1999) is the classic
+     * two-primaries collapse (it is what re-checks the finding's reported
+     * 5.0 as 6.3); Machado, Oliveira & Fernandes (2009) is the published
+     * severity ladder — its level-1.0 row. The law binds under both because
+     * the two disagree by design (the inherited amber scores 6.3 Vienot but
+     * 24.5 Machado) and a cure must survive the pessimist of each axis.
+     *
+     * @var array{array{float,float,float},array{float,float,float},array{float,float,float}}
+     */
+    private const DEUTAN_VIENOT = [
+        [0.625, 0.375, 0.0],
+        [0.700, 0.300, 0.0],
+        [0.0, 0.333, 0.667],
+    ];
+
+    /**
+     * @var array{array{float,float,float},array{float,float,float},array{float,float,float}}
+     */
+    private const DEUTAN_MACHADO = [
+        [0.367322, 1.007920, -0.375007],
+        [0.280080, 0.926695, -0.206775],
+        [-0.011821, 0.168671, 0.842147],
+    ];
 
     /**
      * Midnight's status inks — the values a theme inherits when it ships no
@@ -581,6 +617,80 @@ final class TokenContrastTest extends TestCase
         }
     }
 
+    #[Test]
+    public function testColorErrorMirrorsTheErrorRole(): void
+    {
+        // [S-themes-23, finding themes-007] phlix-ui still paints error TEXT
+        // through the legacy alias (ParentalControlsPage.vue:968, :1116 read
+        // var(--color-error)), and the alias-forwarding mechanic
+        // (composables/themeTokens.ts) leaves an alias the payload omits at
+        // the previously applied theme's colour — so the live error copy
+        // rendered the exact red the themes-032 cure re-inked away. The
+        // alias must ship and carry the SAME hex as the modern token, or the
+        // re-ink is bypassed where it actually renders.
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $this->assertArrayHasKey(
+                '--color-error',
+                $tokens,
+                sprintf('Theme %s re-inks --error but ships no --color-error', $id)
+            );
+            $this->assertSame(
+                $tokens['--error'],
+                $tokens['--color-error'],
+                sprintf(
+                    'Theme %s: --color-error %s no longer mirrors --error %s',
+                    $id,
+                    $tokens['--color-error'],
+                    $tokens['--error']
+                )
+            );
+        }
+    }
+
+    #[Test]
+    public function testWarningStaysDistinguishableFromTheAccentUnderDeuteranopia(): void
+    {
+        // [S-themes-23, finding themes-007] the hue-gap/pair-contrast law
+        // above certifies the RAW axes, but the inherited amber #e8a33d sat
+        // a raw dE76 of 51.4 from the coral accent and still collapsed to
+        // 5.0 under deuteranopia (6.3 on the Vienot recheck) — amber and
+        // coral ride the same band on the surviving red-blue axis. The
+        // warning ink must therefore clear 20 dE76 against the accent under
+        // BOTH published severity-1.0 simulations, not just under the raw
+        // geometry the separation law already binds.
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $accent = $tokens['--accent'];
+            $warning = $tokens['--warning'] ?? self::INHERITED_MIDNIGHT_STATUS['--warning'];
+
+            $vienot = $this->deltaE76(
+                $this->simulateDeuteranopia($this->parseHex($accent), self::DEUTAN_VIENOT),
+                $this->simulateDeuteranopia($this->parseHex($warning), self::DEUTAN_VIENOT)
+            );
+            $machado = $this->deltaE76(
+                $this->simulateDeuteranopia($this->parseHex($accent), self::DEUTAN_MACHADO),
+                $this->simulateDeuteranopia($this->parseHex($warning), self::DEUTAN_MACHADO)
+            );
+
+            foreach (['Vienot' => $vienot, 'Machado' => $machado] as $sim => $delta) {
+                $this->assertGreaterThanOrEqual(
+                    self::DEUTAN_MIN_DELTA_E,
+                    $delta,
+                    sprintf(
+                        'Theme %s: --warning %s vs --accent %s is dE76 %.1f under %s deuteranopia'
+                        . ' — below the %.0f floor; the reported collapse measured 5.0 (6.3 Vienot)'
+                        . ' at a raw dE76 of 51.4, so raw distance is not CVD distance',
+                        $id,
+                        $warning,
+                        $accent,
+                        $delta,
+                        $sim,
+                        self::DEUTAN_MIN_DELTA_E
+                    )
+                );
+            }
+        }
+    }
+
     /**
      * S-themes-23 (finding themes-032): the collision law jade proved for
      * --success generalized to every status ink this coral identity can
@@ -874,5 +984,85 @@ final class TokenContrastTest extends TestCase
     private function hue(string $hex): float
     {
         return $this->toHsl($this->parseHex($hex))[0];
+    }
+
+    /**
+     * Linear-light (gamma-removed) channels of an sRGB triplet — the space
+     * both deuteranopia matrices below are published in.
+     *
+     * @param array{int, int, int} $rgb
+     * @return array{float, float, float}
+     */
+    private function toLinear(array $rgb): array
+    {
+        $out = [];
+        foreach ($rgb as $channel) {
+            $srgb = $channel / 255;
+            $out[] = $srgb <= 0.04045
+                ? $srgb / 12.92
+                : ((($srgb + 0.055) / 1.055) ** 2.4);
+        }
+
+        /** @var array{float, float, float} $out */
+        return $out;
+    }
+
+    /**
+     * Simulate a colour vision deficiency: matrix in linear sRGB, clamp,
+     * re-encode to gamma, round to 8-bit — the standard simulation path.
+     *
+     * @param array{int, int, int} $rgb
+     * @param array{array{float,float,float},array{float,float,float},array{float,float,float}} $matrix
+     * @return array{int, int, int}
+     */
+    private function simulateDeuteranopia(array $rgb, array $matrix): array
+    {
+        $linear = $this->toLinear($rgb);
+        $out = [];
+        for ($i = 0; $i < 3; $i++) {
+            $v = $matrix[$i][0] * $linear[0] + $matrix[$i][1] * $linear[1] + $matrix[$i][2] * $linear[2];
+            $v = max(0.0, min(1.0, $v));
+            $encoded = $v <= 0.0031308 ? 12.92 * $v : 1.055 * ($v ** (1 / 2.4)) - 0.055;
+            $out[] = (int) round(max(0.0, min(1.0, $encoded)) * 255);
+        }
+
+        /** @var array{int, int, int} $out */
+        return $out;
+    }
+
+    /**
+     * CIE L*a*b* (D65) of an sRGB triplet — the perceptual space dE76 is
+     * measured in. Same linearization as the WCAG math above; the matrix
+     * constants are the sRGB-to-XYZ D65 primaries.
+     *
+     * @param array{int, int, int} $rgb
+     * @return array{float, float, float}
+     */
+    private function cielab(array $rgb): array
+    {
+        $linear = $this->toLinear($rgb);
+        $x = (0.4124564 * $linear[0] + 0.3575761 * $linear[1] + 0.1804375 * $linear[2]) / 0.95047;
+        $y = 0.2126729 * $linear[0] + 0.7151522 * $linear[1] + 0.0721750 * $linear[2];
+        $z = (0.0193339 * $linear[0] + 0.1191920 * $linear[1] + 0.9503041 * $linear[2]) / 1.08883;
+
+        $f = static fn (float $t): float => $t > 0.008856451679
+            ? $t ** (1 / 3)
+            : (903.3 * $t + 16) / 116;
+
+        return [116 * $f($y) - 16, 500 * ($f($x) - $f($y)), 200 * ($f($y) - $f($z))];
+    }
+
+    /**
+     * dE76: Euclidean distance in CIE L*a*b*.
+     *
+     * @param array{int, int, int} $first
+     * @param array{int, int, int} $second
+     */
+    private function deltaE76(array $first, array $second): float
+    {
+        $a = $this->cielab($first);
+        $b = $this->cielab($second);
+
+        return sqrt(($a[0] - $b[0]) ** 2 + ($a[1] - $b[1]) ** 2 + ($a[2] - $b[2]) ** 2);
     }
 }

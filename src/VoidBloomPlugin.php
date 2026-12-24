@@ -20,9 +20,11 @@ use Psr\Container\ContainerInterface;
  *
  * A dark, atmospheric Phlix UI theme with coral accents, film grain, glass
  * surfaces and a vignette-darkened surface stack; the shadow ramp is
- * inherited from the host baseline, and of the status colors only --error
- * and --error-bg are re-inked (the themes-032 coral collision) while the
- * success/warning/info roles stay inherited from midnight.
+ * inherited from the host baseline, and of the status colors --error,
+ * --error-bg and --warning are re-inked (the themes-032 coral collision and
+ * the themes-007 deuteranopia collapse) while the success and info roles
+ * stay inherited from midnight; the --color-error legacy alias ships in
+ * step with the error re-ink.
  *
  * @package Phlix\VoidBloom
  *
@@ -99,11 +101,24 @@ final class VoidBloomPlugin implements LifecycleInterface, ThemeSourceInterface
                     // 16.6-degree circular gap, clears AA on all seven
                     // grounds (tightest 4.57 on --surface-3) and on its chip
                     // (4.86 over --bg, 4.60 over --surface); the 0.16 tint
-                    // follows the new ink. --success, --warning and --info
-                    // stay inherited — the contrast twin re-checks every
-                    // role on every run.
+                    // follows the new ink. --warning joins the re-ink
+                    // [S-themes-23, finding themes-007]: midnight's inherited
+                    // #e8a33d is a raw dE76 of 51.4 from the accent yet
+                    // collapses to 6.3 under deuteranopia (5.0 as reported) —
+                    // amber and coral ride the same band on the surviving
+                    // axis. #ffe194 keeps the warning quarter (hue 43.2
+                    // degrees, a 43.2-degree circular gap) and takes the
+                    // luminance offset the collision cannot: Y 0.7725 vs
+                    // 0.3284, a 2.174:1 pair, and a deutan dE76 of 25.9
+                    // (Vienot) / 28.3 (Machado) — clear of the finding's 20
+                    // on both simulators. AA holds on all seven grounds
+                    // (tightest 13.06 on --surface-3) and on the inherited
+                    // 0.16 amber chip (12.79 over --bg, 11.89 over
+                    // --surface). --success and --info stay inherited — the
+                    // contrast twin re-checks every role on every run.
                     '--error' => '#ed4775',
                     '--error-bg' => 'rgba(237, 71, 117, 0.16)',
+                    '--warning' => '#ffe194',
                     '--bg' => '#050505',
                     '--surface' => '#0c0c0c',
                     '--surface-2' => '#141414',
@@ -139,6 +154,14 @@ final class VoidBloomPlugin implements LifecycleInterface, ThemeSourceInterface
                     '--color-text' => '#f5f0e8',
                     '--color-text-muted' => '#c9c2b8',
                     '--color-border' => '#252220',
+                    // [S-themes-23, finding themes-007] the live legacy
+                    // error-TEXT path (phlix-ui ParentalControlsPage.vue:968
+                    // and :1116 read var(--color-error) directly) must not
+                    // paint the red this payload re-inked away: an alias a
+                    // payload omits is left to the alias-forwarding mechanic
+                    // (phlix-ui composables/themeTokens.ts), so the re-inked
+                    // hex ships in step with its modern token.
+                    '--color-error' => '#ed4775',
                 ],
             ],
         ];

@@ -5,7 +5,7 @@ A dark, atmospheric Phlix UI theme with coral accents, film grain, glass surface
 ## Theme Tokens
 
 The payload registers one theme — id `void-bloom`, name *Void Bloom*,
-`dark: true`, extending the built-in `midnight` base — and contributes the 30
+`dark: true`, extending the built-in `midnight` base — and contributes the 32
 CSS custom properties below. Each row names the actual token it ships;
 `tests/TokenContrastTest.php` recomputes WCAG math from these values on every run.
 
@@ -26,10 +26,13 @@ CSS custom properties below. Each row names the actual token it ships;
 |-------|-------|------|
 | `--error` | `#ed4775` | Error ink — re-inked [S-themes-23] (finding themes-032): midnight's inherited `#ef5e57` sat 2.8° from the 0° coral accent at a near-equal luminance (Y 0.2704 vs 0.3284, 1.181:1) and read as an accent chip; the crimson travel keeps it in the red family at 16.6° / 1.314:1 with AA on all seven graded grounds (tightest 4.57 on `--surface-3`) |
 | `--error-bg` | `rgba(237, 71, 117, 0.16)` | Error chip tint — follows the new ink at the base's 0.16 alpha; 4.86:1 over `--bg`, 4.60:1 over `--surface` |
+| `--warning` | `#ffe194` | Warning ink — re-inked [S-themes-23] (finding themes-007): midnight's inherited `#e8a33d` sat a raw ΔE76 of 51.4 from the coral accent yet collapsed to ΔE 5.0 under deuteranopia (6.3 on the Vienot recheck) — amber and coral ride the same band on the surviving axis. The pale gold keeps the warning quarter (hue 43.2°, a 43.2° circular gap) and takes the luminance offset the collision cannot (Y 0.7725 vs 0.3284, a 2.174:1 pair), clearing ΔE76 > 20 on both published severity-1.0 simulations (25.9 Vienot / 28.3 Machado); AA on all seven graded grounds (tightest 13.06 on `--surface-3`) and on the inherited 0.16 amber chip (12.79 over `--bg`, 11.89 over `--surface`) |
 
-The success, warning and info roles are inherited from `midnight` unchanged
-and are swept by the same twin: worst-ground ratios 7.38 (success), 7.73
-(warning) and 6.42 (info), all clear of the 4.5:1 AA floor.
+The success and info roles stay inherited from `midnight` unchanged and are
+swept by the same twin: worst-ground ratios 7.38 (success) and 6.42 (info),
+all clear of the 4.5:1 AA floor. The warning chip tint also stays inherited
+at the base's 0.16 amber — the re-inked ink clears AA on it, so no new
+`--warning-bg` ships.
 
 ### Background & surfaces
 
@@ -87,7 +90,7 @@ either way.
 
 ### Legacy `--color-*` aliases
 
-The five legacy aliases whose modern twins this theme overrides, each mirrored
+The six legacy aliases whose modern twins this theme overrides, each mirrored
 one-for-one. The host's built-in payloads declare all 22 `--color-*` aliases as
 independent literals — once flattened, `--color-bg` no longer *follows* an
 override of `--bg` — so the governing law is the pairing rule: a theme that
@@ -102,11 +105,18 @@ and `--color-border` 8; the phlix-tokens base stylesheet (`src/css/index.css`)
 additionally consumes `--color-bg` and `--color-text`. An earlier revision of
 this section claimed `--color-text-muted` had "no non-dev reader
 estate-wide" — the same census disproves it: it is the most-read alias of the
-five, and it ships for pair completeness *and* those readers alike. The other
-`--color-*` halves are not overridden here — they inherit `midnight`, and the
-base stylesheet's status aliases (`--color-error` and siblings) are declared
-as `var(--error)` references, so they follow this payload's `--error` re-ink
-without a copy of their own:
+five, and it ships for pair completeness *and* those readers alike. The sixth
+row is the [S-themes-23, finding themes-007] cure: `--color-error` ships the
+re-inked error hex because phlix-ui still paints error TEXT through the legacy
+name — 2 sites, `ParentalControlsPage.vue:968` and `:1116` (measured
+2026-12-23 at `phlix-ui` `0c906b3e`) — and the SPA's alias-forwarding list
+(`composables/themeTokens.ts:139`) leaves an alias the payload omits at the
+previously applied theme's colour. An earlier revision of this section
+claimed the base stylesheet's `var(--error)` status aliases made a copy
+unnecessary; that is what the finding measured false on the plugin path —
+the live error copy rendered the exact `#ef5e57` the themes-032 re-ink had
+removed. The remaining `--color-*` halves are not overridden here and
+inherit `midnight`:
 
 | Token | Value | Alias of |
 |-------|-------|----------|
@@ -115,6 +125,7 @@ without a copy of their own:
 | `--color-text` | `#f5f0e8` | `--text` |
 | `--color-text-muted` | `#c9c2b8` | `--text-muted` |
 | `--color-border` | `#252220` | `--border` |
+| `--color-error` | `#ed4775` | `--error` |
 
 ## Color Palette
 
@@ -146,7 +157,7 @@ Text Faint:     #8f877d  ████████
 - Ambient coral glow effects
 - Film grain texture overlay
 - Vignette edge darkening
-- Extends the built-in `midnight` base: the 30 tokens above are what this
+- Extends the built-in `midnight` base: the 32 tokens above are what this
   theme overrides — everything else it inherits from `midnight` unchanged
 
 ## Installation

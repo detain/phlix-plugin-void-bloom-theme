@@ -115,15 +115,18 @@ final class VoidBloomPluginTest extends TestCase
     }
 
     /**
-     * The five legacy `--color-*` aliases this theme ships and documents
+     * The six legacy `--color-*` aliases this theme ships and documents
      * (README "Legacy `--color-*` aliases"). The name deliberately drops the
      * old "required" claim: the host's pairing law (phlix-server
      * src/Theming/BuiltInThemes.php:62-66 — a theme that extends a built-in
      * and overrides one half of a pair "should set both") implies the full
-     * 22-key legacy set, and this payload carries 5. The 17 orphaned halves
-     * are OWNER-PARKED in fixlog/W-min161-void-bloom__report.md (adding
-     * token values is owner-gated); this test pins today's shipped subset,
-     * not a spec of what should ship.
+     * 22-key legacy set, and this payload carries 6 — the five surface/text/
+     * border mirrors plus `--color-error`, shipped in step with the error
+     * re-ink [S-themes-23, finding themes-007] so the live legacy error-text
+     * path renders the re-inked hex. The 16 orphaned halves are OWNER-PARKED
+     * in fixlog/W-min161-void-bloom__report.md (adding token values is
+     * owner-gated); this test pins today's shipped subset, not a spec of
+     * what should ship.
      */
     #[Test]
     public function testProvidesDocumentedLegacyColorAliases(): void
@@ -135,6 +138,7 @@ final class VoidBloomPluginTest extends TestCase
         $this->assertArrayHasKey('--color-text', $tokens);
         $this->assertArrayHasKey('--color-text-muted', $tokens);
         $this->assertArrayHasKey('--color-border', $tokens);
+        $this->assertArrayHasKey('--color-error', $tokens);
     }
 
     #[Test]
