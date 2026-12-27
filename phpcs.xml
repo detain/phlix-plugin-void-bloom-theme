@@ -4,6 +4,24 @@
     <file>src</file>
     <file>tests</file>
     <file>dev-stubs</file>
+    <file>scripts</file>
     <exclude-pattern>vendor/</exclude-pattern>
     <rule ref="PSR12"/>
+    <!--
+        scripts/ was never in this ruleset and the reason was never written
+        down [S-themes-011, finding themes-028: void's undocumented scripts
+        exclusion]. It joins now on the family law as landed in
+        arctic/emerald/jade/mystic/obsidian/phantom-mint/phantom-violet/
+        volcanic: the S440 CI gate is a CLI entry script that declares helper
+        symbols AND runs top-level logic — the executable layout IS its
+        contract (the guard suite scans its body) — so PSR-1's side-effects
+        rule is structurally unsatisfiable there and is scoped off for
+        scripts/ only; every other PSR-12 law still applies. No Generic.
+        Files.LineLength scoping: this copy's longest line is 120, under the
+        soft-limit threshold (measured 2026-12-27), so the siblings' 121-char
+        rationale does not apply here.
+    -->
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>scripts/</exclude-pattern>
+    </rule>
 </ruleset>

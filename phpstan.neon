@@ -3,6 +3,14 @@ parameters:
     paths:
         - src
         - tests
+        # scripts/ joins the corpus [S-themes-011, finding themes-020]:
+        # security-audit-check.php is the code that DECIDES the audit verdict
+        # and must not be the least-checked PHP in the repo. Measured
+        # level-9-clean on 2026-12-27 at this tip; the paths entry is the
+        # tripwire that keeps it that way. The file itself is byte-frozen as
+        # the S440 family identity anchor, so a future finding there is
+        # cured config-side or upstream, never by editing the gate.
+        - scripts
     # `Phlix\Theming\ThemeSourceInterface` is declared by the HOST server, not by
     # any Composer dependency, so PHPStan cannot find it in `vendor/`. It must be
     # INTRODUCED (scanDirectories), not overridden (stubFiles) — `stubFiles` only
