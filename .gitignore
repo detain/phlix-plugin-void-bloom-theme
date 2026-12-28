@@ -11,3 +11,11 @@
 *.swo
 .env
 .env.local
+
+# Per-checkout agent tooling and state — never part of a plugin package.
+# Family-uniform posture per phlix-themes::S-themes-014 (sample precedent).
+.caliber/
+.claude/
+.opencode/
+.remember/
+CALIBER_LEARNINGS.md
