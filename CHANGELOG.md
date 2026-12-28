@@ -7,6 +7,80 @@ sample theme is the reference holder of this history surface — so every later
 change in this repo has a readable home beyond the git log.
 
 ## [Unreleased]
+### S-themes-012 — Gate-file normalisation: dead coverage block dropped, phpunit pin trued up, lock hash refreshed (2026-12-27)
+
+`db8ec28` + `d8581bb`. phpunit.xml: the `<coverage>` block and the `<php>`
+APP_ENV/XDEBUG_MODE pair were both dead under the declared 12.5 schema —
+PHPUnit 12 reads `<source>`, so the cobertura report only existed to drop a
+stray untracked coverage.xml into every tree that ran the suite with a driver
+present, and the env pair is unique among the eleven themes and cargo-culted.
+Both deleted. composer.json: phpunit/phpunit ^12.0 -> ^12.5 to match the
+family pin (the lock already resolves 12.5.50, so the constraint was lying
+about what is installed), and an authors block added so the manifest matches
+the family shape at the arctic-keyboard position. .github/workflows/test.yml:
+the "cobertura block in phpunit.xml remains" comment became false prose and
+is reworded to the past tense with the deletion date; the composer-audit job
+stays last and the guard-pinned checkout/setup-php steps are untouched (the
+suite parses this file and fails on either edit). d8581bb: composer.lock
+content-hash refreshed via `composer update --lock --no-install` — zero
+dependency delta (phpunit/phpunit stays locked at 12.5.50, already satisfying
+^12.5), the diff is the single hash line; the stale hash had left void-bloom
+the only one of the eleven themes failing `composer validate`.
+
+### S-themes-011 — scripts/ folded into the phpstan + phpcs corpus, documented (2026-12-27)
+
+`9694f36`. scripts/ sat in neither analysed corpus and the phpcs omission
+carried no reason (finding themes-028's void case; phpstan side, finding
+themes-020). Both configs now include it with the family rationale written
+down: the S440 CI gate script decides the audit verdict, so it must not be
+the least-checked PHP in the repo — measured level-9 clean on 2026-12-27 at
+this tip, and the paths entry is the tripwire that keeps it that way. The
+file itself is byte-frozen as the S440 family identity anchor, so a future
+finding there is cured config-side or upstream, never by editing the gate.
+phpcs.xml scopes PSR1.Files.SideEffects off for scripts/ only (a CLI entry
+script whose executable layout IS its contract — the guard suite scans its
+body); every other PSR-12 law still applies there. Longest line is 120,
+under the soft-limit threshold (measured 2026-12-27), so no LineLength
+scoping is added.
+
+### S-themes-013 — Lifecycle prose, canonical SOURCE_NAME docblock, .gitignore trim (2026-12-23)
+
+`38580dd`. src/VoidBloomPlugin.php: the {@inheritdoc} stubs on onEnable/onDisable
+replaced with the family's full prose and empty bodies, the duplicate
+class-level @copyright dropped, and SOURCE_NAME given the canonical
+provenance-key docblock. .gitignore: /node_modules/ and fixlog/ trimmed — the
+untracked fixlog/ ledgers moved out of the plugin tree to
+reviews/raw/void-bloom-fixlog/.
+
+### S-themes-007 — --color-error shipped in step with the error re-ink; --warning separated from the coral accent under CVD (2026-12-23)
+
+`b466b20`. The S-themes-23 cure below re-inked --error to #ed4775 but shipped
+no --color-error, so the live legacy error-TEXT path (phlix-ui
+ParentalControlsPage.vue:968, :1116 read var(--color-error)) still painted the
+base #ef5e57 through the alias-forwarding mechanic; the alias now mirrors the
+modern token, pinned by testColorErrorMirrorsTheErrorRole. Midnight's
+inherited --warning #e8a33d sat a raw dE76 of 51.4 from the coral accent yet
+collapsed to 5.0 under deuteranopia (6.3 on the Vienot recheck): #ffe194 keeps
+the warning quarter (43.2 deg circular gap) and takes the luminance offset
+instead (Y 0.7725 vs 0.3284, 2.174:1 pair), clearing dE76 > 20 under both
+published severity-1.0 simulations; AA holds on all seven graded grounds
+(tightest 13.06) and on the inherited 0.16 amber chip.
+testWarningStaysDistinguishableFromTheAccentUnderDeuteranopia binds the floor
+and the twin gains the CVD math (toLinear/simulateDeuteranopia/cielab/
+deltaE76). Payload census 30 -> 32; README status and alias tables re-pinned.
+
+### Changed — Dependency refresh and boundary-cast cure (2026-12-16)
+
+- `407e5a0` "updated libs": composer.lock dev-dependency refresh only (phpstan
+  2.3.7 -> 2.4.0, phpunit 12.5.45 -> 12.5.50, myclabs/deep-copy, phar-io and
+  friends); no constraint moves.
+- `b02df26`: detain/phlix-shared ^0.54.0 -> ^0.60.0 (composer.json + lock),
+  the 2026-12-16 estate dependency wave.
+- `e4bd620`: tests/VoidBloomPluginTest.php validates payload fields at the
+  boundary (assertIsString on `id` and token values) instead of blind mixed
+  casts — cures the pre-existing level-9 cast.string phpstan red from the
+  S-themes-19 test port.
+
 ### S-themes-23 — Status-vs-accent parity law; --error re-inked off the coral collision (2026-12-10)
 
 Owner ruling option A (cure the values). Finding themes-032 named this theme's
