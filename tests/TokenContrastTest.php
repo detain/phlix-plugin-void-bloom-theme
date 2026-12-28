@@ -99,6 +99,20 @@ final class TokenContrastTest extends TestCase
         'void-bloom' => 32,
     ];
 
+    /**
+     * theme id => ground => ink => measured ratio. Every pair here is a
+     * documented, pinned, DELIBERATE gap: the ink does not clear AA raw on
+     * that ground at the shipped values. This palette measures EMPTY — the
+     * faint/subtle/body laws below skip nothing by measurement — and the
+     * census tripwire keeps that honest in both directions. Family template
+     * [S-themes-08, ported family-wide by S-themes-004, finding themes-035];
+     * read through a widened local so level 9 does not convict the empty
+     * literal, exactly as the sibling repos read their non-empty tables.
+     *
+     * @var array<string, array<string, array<string, float>>>
+     */
+    private const STATED_NOT_PINNED = [];
+
     /** Inks swept against every ground by the body-ink law. */
     private const BODY_AND_ACCENT_INKS = ['--text', '--text-muted', '--accent', '--accent-hover', '--accent-active'];
 
@@ -206,7 +220,6 @@ final class TokenContrastTest extends TestCase
         '--info-bg' => 'rgba(90, 169, 214, 0.16)',
     ];
 
-
     #[Test]
     public function testTheShippedTokenCountsAreExactlyWhatThePayloadShips(): void
     {
@@ -257,6 +270,10 @@ final class TokenContrastTest extends TestCase
         foreach ($this->themeTokens() as $id => $tokens) {
             $ink = $tokens['--text-subtle'];
             foreach ($this->grounds($tokens) as $name => $ground) {
+                if ($this->isStatedNotPinned($id, $name, '--text-subtle')) {
+                    continue;
+                }
+
                 $ratio = $this->contrastRatio($ink, $ground);
                 $this->assertGreaterThanOrEqual(
                     self::AA_TEXT_RATIO,
@@ -283,6 +300,10 @@ final class TokenContrastTest extends TestCase
         foreach ($this->themeTokens() as $id => $tokens) {
             $ink = $tokens['--text-faint'];
             foreach ($this->grounds($tokens) as $name => $ground) {
+                if ($this->isStatedNotPinned($id, $name, '--text-faint')) {
+                    continue;
+                }
+
                 $ratio = $this->contrastRatio($ink, $ground);
                 $this->assertGreaterThanOrEqual(
                     self::AA_TEXT_RATIO,
@@ -354,6 +375,10 @@ final class TokenContrastTest extends TestCase
         foreach ($this->themeTokens() as $id => $tokens) {
             foreach ($this->grounds($tokens) as $name => $ground) {
                 foreach (self::BODY_AND_ACCENT_INKS as $inkKey) {
+                    if ($this->isStatedNotPinned($id, $name, $inkKey)) {
+                        continue;
+                    }
+
                     $ink = $tokens[$inkKey];
                     $ratio = $this->contrastRatio($ink, $ground);
                     $this->assertGreaterThanOrEqual(
@@ -372,6 +397,55 @@ final class TokenContrastTest extends TestCase
                 }
             }
         }
+    }
+
+    #[Test]
+    public function testStatedNotPinnedRowsMatchTheFloorComputedValues(): void
+    {
+        // Census tripwire [S-themes-004, finding themes-035]: void's
+        // stated-not-pinned table is EMPTY by measurement, so the family's
+        // per-row "exclusions remain below the floor" loop would perform no
+        // assertions at all (a risky zero-assertion test) and a silent
+        // dimming could grow the carve-out set unnoticed. This leg closes
+        // both doors. It recomputes every ink/ground pair the faint/subtle/
+        // body laws consult against the AA floor, and asserts the measured
+        // sub-AA set EQUALS the stated table: a palette edit that drops a
+        // pair below AA reddens here (the pair must then be listed with its
+        // measured ratio and wired into the skip-legs, or the value
+        // re-lifted), and a row stated without a measured sub-AA pair
+        // reddens too. The rows must match the floor-computed values.
+        /** @var array<string, array<string, array<string, float>>> $stated */
+        $stated = self::STATED_NOT_PINNED;
+
+        $statedKeys = [];
+        foreach ($stated as $id => $byGround) {
+            foreach ($byGround as $name => $byInk) {
+                foreach (array_keys($byInk) as $inkKey) {
+                    $statedKeys[$id][$name][$inkKey] = true;
+                }
+            }
+        }
+
+        $measuredKeys = [];
+        $inks = array_merge(['--text-subtle', '--text-faint'], self::BODY_AND_ACCENT_INKS);
+        foreach ($this->themeTokens() as $id => $tokens) {
+            foreach ($this->grounds($tokens) as $name => $ground) {
+                foreach ($inks as $inkKey) {
+                    if ($this->contrastRatio($tokens[$inkKey], $ground) < self::AA_TEXT_RATIO) {
+                        $measuredKeys[$id][$name][$inkKey] = true;
+                    }
+                }
+            }
+        }
+
+        $this->assertSame(
+            $statedKeys,
+            $measuredKeys,
+            'The stated-not-pinned carve-outs no longer match the sub-AA pairs the AA'
+            . ' floor computes: every measured gap must be listed with its measured ratio'
+            . ' and skipped by the positive laws, and every listed row must still measure'
+            . ' sub-AA. The rows must match the floor-computed values.'
+        );
     }
 
     #[Test]
@@ -875,6 +949,18 @@ final class TokenContrastTest extends TestCase
                 $this->compositeOver([$surface[0], $surface[1], $surface[2], self::INPUT_SURFACE_ALPHA], $bg)
             ),
         ];
+    }
+
+    private function isStatedNotPinned(string $id, string $ground, string $inkKey): bool
+    {
+        // Widened local read: the const is `array{}` for this palette, and
+        // isset() over a literal empty array is a level-9 offset finding.
+        // The declared type is the family's carve-out shape, so the read is
+        // honest wherever a future row is added.
+        /** @var array<string, array<string, array<string, float>>> $stated */
+        $stated = self::STATED_NOT_PINNED;
+
+        return isset($stated[$id][$ground][$inkKey]);
     }
 
     /**
