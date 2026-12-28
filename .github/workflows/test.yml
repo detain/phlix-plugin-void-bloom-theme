@@ -34,9 +34,10 @@ jobs:
       # verified in sibling obsidian-flame origin run 39371976009: "Invalid
       # configuration: Either a project or account API token must be provided",
       # exit code 1) while continue-on-error: true kept the badge green.
-      # The cobertura block in phpunit.xml remains: a bare `vendor/bin/phpunit`
-      # run still writes ./coverage.xml when a driver is present, but nothing
-      # in CI consumes it.
+      # The legacy cobertura block in phpunit.xml was deleted 2026-12-28
+      # [S-themes-012]: a bare `vendor/bin/phpunit` run wrote ./coverage.xml
+      # whenever a coverage driver was present, and nothing in CI consumed
+      # it — that was the stray untracked artifact in local trees.
       # Do not re-add a masked, always-failing telemetry step: either wire a
       # real Codacy project and its secret and upload without
       # continue-on-error, or ship no step and claim nothing.
