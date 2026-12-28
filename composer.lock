@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "13938759973d8a1c37f0fa918aa9c5ff",
+    "content-hash": "ee972a3b524913398aad53bb5f3da104",
     "packages": [
         {
             "name": "detain/phlix-shared",
